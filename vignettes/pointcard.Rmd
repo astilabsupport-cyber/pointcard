@@ -1,5 +1,6 @@
 ---
 title: "Build your first scorecard"
+author: "Mutiu Ibn Mudasiru"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Build your first scorecard}
