@@ -51,4 +51,4 @@ vignette("pointcard")
 
 ## Credits
 
-Example data: Yeh, I. C. (2009), *Default of Credit Card Clients*, UCI Machine Learning Repository (CC0). Built with AI assistance.
+Example data: Yeh, I. C. (2009), *Default of Credit Card Clients*, UCI Machine Learning Repository (CC0).
