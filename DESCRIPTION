@@ -1,7 +1,7 @@
 Package: pointcard
 Title: Build Explainable Points-Based Scorecards
 Version: 0.1.0
-Authors@R: person("astilabsupport-cyber", email = "373697444+astilabsupport-cyber@users.noreply.github.com", role = c("aut", "cre", "cph"))
+Authors@R: person("Mutiu Ibn", "Mudasiru", email = "373697444+astilabsupport-cyber@users.noreply.github.com", role = c("aut", "cre", "cph"))
 Description: Turns a data frame into a points-based scorecard for a yes/no
     outcome. Handles numbers, text and missing values, groups them so that risk
     moves in one direction, and explains every score in points. Includes

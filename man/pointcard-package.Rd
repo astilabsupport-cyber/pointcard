@@ -16,7 +16,7 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: astilabsupport-cyber \email{373697444+astilabsupport-cyber@users.noreply.github.com} [copyright holder]
+\strong{Maintainer}: Mutiu Ibn Mudasiru \email{373697444+astilabsupport-cyber@users.noreply.github.com} [copyright holder]
 
 }
 \keyword{internal}
