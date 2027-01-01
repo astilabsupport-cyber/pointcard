@@ -1,0 +1,21 @@
+Package: pointcard
+Title: Build Explainable Points-Based Scorecards
+Version: 0.1.0
+Authors@R: person("astilabsupport-cyber", email = "373697444+astilabsupport-cyber@users.noreply.github.com", role = c("aut", "cre", "cph"))
+Description: Turns a data frame into a points-based scorecard for a yes/no
+    outcome. Handles numbers, text and missing values, groups them so that risk
+    moves in one direction, and explains every score in points. Includes
+    measures of accuracy, calibration, drift and differences between groups,
+    and exports the finished scorecard as SQL.
+License: MIT + file LICENSE
+Encoding: UTF-8
+LazyData: true
+Depends: R (>= 4.1.0)
+Imports: graphics, stats, utils
+Suggests: DBI, knitr, rmarkdown, RSQLite, testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.1
+URL: https://github.com/astilabsupport-cyber/pointcard
+BugReports: https://github.com/astilabsupport-cyber/pointcard/issues

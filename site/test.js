@@ -1,0 +1,9 @@
+// node site/test.js : checks the page against the package's own results.
+const {chromium}=require('playwright'),assert=require('assert'),path=require('path');
+(async()=>{const b=await chromium.launch();for(const [w,c] of [[1280,'dark'],[1280,'light'],[390,'dark']]){const p=await b.newPage({viewport:{width:w,height:900},colorScheme:c}),errs=[];
+p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));await p.goto('file://'+path.join(__dirname,'index.html'));
+const bad=()=>p.evaluate(()=>document.documentElement.scrollWidth>innerWidth||/NaN|undefined/.test(document.body.innerText));assert.ok(!await bad());
+for(let m=0;m<32;m++){for(let i=0;i<5;i++)await p.setChecked('#in-f'+i,!!(m&2**i));const k=['3','5','8'][m%3];await p.selectOption('#in-bins',k);await p.setChecked('#in-mono',m%2===0);assert.ok(!await bad(),'bad state '+m);
+ const ok=await p.evaluate(([m,k])=>{const F=D.fits[m+'-'+k+'-'+(m%2===0?1:0)];if(!F||!F.points)return document.getElementById('score').textContent==='–';const s=[...document.querySelectorAll('#card label:has(:checked) b')].reduce((a,x)=>a+ +x.textContent,0);return s===+document.getElementById('score').textContent&&document.querySelectorAll('#card fieldset').length===Object.keys(F.points).length},[m,k]);assert.ok(ok,'sum '+m)}
+await p.reload();const r=async i=>{await p.check(`#card [name=status][value="${i}"]`);return parseFloat(await p.textContent('#risk'))};const x=[await r(0),await r(1),await r(2)];assert.ok(x[0]<x[1]&&x[1]<x[2]);await p.check('#card [name=status][value="1"]');
+assert.deepStrictEqual(errs,[]);if(process.env.SHOTS)await p.screenshot({path:`${process.env.SHOTS}/p-${w}-${c}.png`,fullPage:true});console.log(w,c,'ok',x.join(' < '))}await b.close()})().catch(e=>{console.error(e);process.exit(1)});

@@ -1,0 +1,14 @@
+name: R package check
+on: [push, pull_request]
+permissions: {contents: read}
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends r-base-dev r-cran-testthat r-cran-knitr r-cran-rmarkdown r-cran-dbi r-cran-rsqlite pandoc qpdf
+      - run: R CMD build .
+      - name: Check, and fail on any warning
+        run: |
+          R CMD check --no-manual pointcard_*.tar.gz
+          ! grep -E '^Status:.*(WARNING|ERROR)' pointcard.Rcheck/00check.log

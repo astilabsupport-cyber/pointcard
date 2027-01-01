@@ -1,0 +1,7 @@
+^\.github$
+^data-raw$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^site$
+^LICENSE\.md$

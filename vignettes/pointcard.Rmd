@@ -1,0 +1,105 @@
+---
+title: "Build your first scorecard"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Build your first scorecard}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+```
+
+A scorecard adds up points. Each answer about a person, a machine or an order earns some, and the total says how risky the case is. Anyone can check the sum by hand, which is why banks and hospitals still use them.
+
+This guide builds one that predicts which credit card customers will miss their next payment.
+
+## 1. Look at the data
+
+```{r}
+library(pointcard)
+str(accounts)
+```
+
+`default` is the outcome. `avg_payment` has missing values, which is fine. `sex` is there to check the finished scorecard, **not** to build it.
+
+Keep some rows aside, so the results are measured on accounts the scorecard has never seen.
+
+```{r}
+train <- accounts[1:3000, ]
+tune  <- accounts[3001:4500, ]
+test  <- accounts[4501:6000, ]
+```
+
+## 2. Build the scorecard
+
+```{r}
+card <- pointcard(train, "default", features = setdiff(names(train), c("default", "sex")))
+card
+```
+
+More points always means less risk. Missing payments have a group of their own, so no rows are thrown away.
+
+```{r, fig.alt = "Bar charts of the points for each group of each feature"}
+plot(card)
+```
+
+## 3. Score and explain
+
+```{r}
+new <- test[1:3, ]
+predict(card, new, type = "score")
+round(predict(card, new), 3)
+reasons(card, new)
+```
+
+`reasons()` shows where each account lost the most points.
+
+## 4. Choose when to act
+
+Suppose a missed default costs five times as much as an unnecessary call. Find the cheapest cut-off on the `tune` rows.
+
+```{r}
+cut <- best_cutoff(tune$default, predict(card, tune), cost_miss = 5)
+cut
+```
+
+## 5. Measure it honestly
+
+Only now use the `test` rows.
+
+```{r}
+p <- predict(card, test)
+performance(test$default, p)
+calibration(test$default, p, groups = 5)
+```
+
+If `predicted` and `actual` are close, the percentages can be taken at face value.
+
+## 6. Check for unfair differences
+
+The scorecard never saw `sex`. That does not guarantee equal results.
+
+```{r}
+audit(test$default, p, test$sex, cutoff = cut$cutoff)
+```
+
+`false_alarms` is the share of people who paid on time but were flagged anyway. The function measures the difference. Deciding whether it is acceptable is up to you, and the law.
+
+## 7. Put it to work
+
+`as_sql()` writes a query that gives the same scores inside a database.
+
+```{r}
+small <- pointcard(train, "default", c("status", "months_late"))
+as_sql(small, "customers", keep = "customer_id")
+```
+
+Later, compare new scores with the original ones to see whether the customers have changed.
+
+```{r}
+psi(predict(card, train, type = "score"), predict(card, test, type = "score"))
+```
+
+Below 0.1 is usually read as stable.
